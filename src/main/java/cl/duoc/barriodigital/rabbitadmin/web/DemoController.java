@@ -73,7 +73,7 @@ public class DemoController {
         String routingKey = claves[topic ? 1 : 0];
 
         // Sin 'destinatario': nunca se envia un correo real desde el panel.
-        Map<String, Object> data = new HashMap<>(Map.of("tipoNotificacion", "PRUEBA", "motivo", "prueba desde el panel"));
+        Map<String, Object> data = new HashMap<>(Map.of("tipoNotificacion", "PRUEBA", "motivo", "prueba desde el panel", "origen", "Panel Sistema"));
         if (!"definitivo".equals(p.modo())) data.put("tramiteId", "PRUEBA");
         if ("reintentos".equals(p.modo())) data.put("simularFalla", true);
 
