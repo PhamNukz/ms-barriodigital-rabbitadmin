@@ -20,6 +20,8 @@ barriodigital:
       - api://${AAD_API_CLIENT_ID:00000000-0000-0000-0000-000000000000}
     required-scope: ${AAD_REQUIRED_SCOPE:access_as_user}
   rabbitadmin:
+    # API HTTP de management: nodos del cluster y lectura de las DLQ.
+    management-url: ${RABBITMQ_MANAGEMENT_URL:http://${RABBITMQ_HOST:localhost}:15672}
     # AMQP 0-9-1 no tiene operacion de "listar colas": enumerar es cosa del plano
     # HTTP de management, no del protocolo. GET /admin/queues sin ?names inspecciona
     # esta lista; con ?names=a,b inspecciona las que le pidas. Ver README.
