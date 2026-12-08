@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Apoyo de la defensa del examen (solo Admin, como todo /admin/**): estado del cluster,
+ * Panel del sistema (solo Admin, como todo /admin/**): estado del cluster,
  * publicacion de comandos de prueba que fallan a proposito y lectura de las DLQ.
  * El cluster y los mensajes solo se ven por la API HTTP de management (puerto 15672), no por AMQP.
  */
@@ -29,9 +29,9 @@ public class DemoController {
 
     /** cola corta -> {routing key del exchange direct, routing key que calza con el patron del topic}. */
     private static final Map<String, String[]> RUTAS = Map.of(
-            "email", new String[]{"email.send", "email.demo"},
-            "crew", new String[]{"crew.ticket", "crew.demo.defensa"},
-            "certificate", new String[]{"certificate.gen", "certificate.demo"});
+            "email", new String[]{"email.send", "email.panel"},
+            "crew", new String[]{"crew.ticket", "crew.panel.prueba"},
+            "certificate", new String[]{"certificate.gen", "certificate.panel"});
 
     private final RabbitTemplate rabbit;
     private final ObjectMapper json;
@@ -72,14 +72,14 @@ public class DemoController {
         String exchange = topic ? "cmd.topic" : "cmd.direct";
         String routingKey = claves[topic ? 1 : 0];
 
-        // Sin 'destinatario': nunca se envia un correo real desde la demo.
-        Map<String, Object> data = new HashMap<>(Map.of("tipoNotificacion", "DEMO", "motivo", "defensa del examen"));
-        if (!"definitivo".equals(p.modo())) data.put("tramiteId", "DEMO");
+        // Sin 'destinatario': nunca se envia un correo real desde el panel.
+        Map<String, Object> data = new HashMap<>(Map.of("tipoNotificacion", "PRUEBA", "motivo", "prueba desde el panel"));
+        if (!"definitivo".equals(p.modo())) data.put("tramiteId", "PRUEBA");
         if ("reintentos".equals(p.modo())) data.put("simularFalla", true);
 
-        String eventId = "demo-" + UUID.randomUUID();
+        String eventId = "prueba-" + UUID.randomUUID();
         Map<String, Object> sobre = Map.of("type", routingKey, "eventId", eventId,
-                "timestamp", Instant.now().toString(), "traceId", eventId, "correlationId", "DEMO", "data", data);
+                "timestamp", Instant.now().toString(), "traceId", eventId, "correlationId", "PRUEBA", "data", data);
         rabbit.send(exchange, routingKey, MessageBuilder
                 .withBody(json.writeValueAsString(sobre).getBytes(StandardCharsets.UTF_8))
                 .setContentType(MessageProperties.CONTENT_TYPE_JSON)

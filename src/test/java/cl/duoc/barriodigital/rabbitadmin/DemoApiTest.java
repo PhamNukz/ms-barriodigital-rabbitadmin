@@ -35,7 +35,7 @@ class DemoApiTest {
     @Test
     void reintentosPideLaFallaSimuladaPorElTopic() throws Exception {
         demo.publicar(new Publicacion("crew", "reintentos", "topic"));
-        assertThat(enviado("cmd.topic", "crew.demo.defensa")).contains("\"simularFalla\":true", "tramiteId");
+        assertThat(enviado("cmd.topic", "crew.panel.prueba")).contains("\"simularFalla\":true", "tramiteId");
     }
 
     @Test
