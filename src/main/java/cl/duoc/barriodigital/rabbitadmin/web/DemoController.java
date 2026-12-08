@@ -88,13 +88,17 @@ public class DemoController {
         return Map.of("eventId", eventId, "exchange", exchange, "routingKey", routingKey, "mensaje", sobre);
     }
 
-    /** Mira hasta 10 mensajes de la DLQ sin sacarlos (se devuelven a la cola). */
+    /**
+     * Lee la DLQ entera sin sacar nada (los mensajes se devuelven a la cola). La API entrega
+     * primero los mas antiguos, asi que se piden muchos: con pocos, los nuevos no se verian.
+     * ponytail: tope de 1000; la pantalla avisa si hay mas.
+     */
     @GetMapping("/dlq/{cola}")
     public Object dlq(@PathVariable String cola) {
         ruta(cola);
         return management.post().uri("/api/queues/{vhost}/{nombre}/get", "/", "q.cmd." + cola + ".dlq")
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("count", 10, "ackmode", "ack_requeue_true", "encoding", "auto"))
+                .body(Map.of("count", 1000, "ackmode", "ack_requeue_true", "encoding", "auto"))
                 .retrieve().body(Object.class);
     }
 
