@@ -9,6 +9,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.RestClientException;
 
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
@@ -70,6 +71,13 @@ public class ApiExceptionHandler {
                     "RabbitMQ rechazo la operacion porque ya existe con otros argumentos: " + causa);
         }
         return problema(HttpStatus.BAD_GATEWAY, "Error del broker", "RabbitMQ rechazo la operacion: " + causa);
+    }
+
+    /** La API HTTP de management (15672) no responde o rechaza las credenciales. */
+    @ExceptionHandler(RestClientException.class)
+    ProblemDetail managementFallo(RestClientException ex) {
+        return problema(HttpStatus.BAD_GATEWAY, "Error del broker",
+                "La API de management de RabbitMQ fallo: " + ex.getMessage());
     }
 
     private static ProblemDetail problema(HttpStatus status, String titulo, String detalle) {
